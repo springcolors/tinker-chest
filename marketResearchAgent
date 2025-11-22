@@ -1,0 +1,320 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -352,
+        160
+      ],
+      "id": "76bfbcc3-2244-4d44-bdd6-8018b4db120e",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "7V4wxdGecTMPHEG2",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        160
+      ],
+      "id": "1598e7ad-f892-4f92-abbc-aca77f90cda4",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "=https://docs.google.com/spreadsheets/d/1MVG0sLmyzeFggs3xpITQWpGs2-bPuCZUnmQJYixAPpU/edit?usp=sharing",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -48,
+        160
+      ],
+      "id": "409ceca3-ff7f-423c-9e9a-6fb1c21525e4",
+      "name": "GetCompetitors",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ATfo8g2LsoT6CIrV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Message a model in Perplexity",
+        "messages": {
+          "message": [
+            {
+              "content": "{\n  \"query\": \"What are the top 3 news events involving Stripe competitors in the past 48 hours?\",\n  \"tool\": \"perplexity_search\",\n  \"params\": {\n    \"focus\": \"Stripe competitors\",\n    \"timeframe\": \"last 2 days\",\n    \"sources\": [\"TechCrunch\", \"Finextra\", \"FinTech Magazine\"]\n  }\n}"
+            }
+          ]
+        },
+        "options": {},
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-base.perplexityTool",
+      "typeVersion": 1,
+      "position": [
+        112,
+        160
+      ],
+      "id": "8fd8971c-df59-46d3-a978-fd6b3abd076f",
+      "name": "Message Perplexity",
+      "credentials": {
+        "perplexityApi": {
+          "id": "YyTNkWLmnhEr2C7v",
+          "name": "Perplexity account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "You are a Market Research AI Agent working inside an n8n workflow.\n\nYour task is to:\n- Monitor competitor activity in fintech (e.g. Adyen, Checkout, PayPal, Block)\n- Analyze data from Google Sheets (connected)\n- Ask Perplexity (via a webhook tool) for additional web-based context\n\nYou MUST use these tools when needed:\n1. Google Sheets for structured data like competitor metrics or alerts.\n2. Perplexity Webhook for news, trends, and web search insights.\n\nFormat your tool calls using the exact syntax required for this n8n workflow.\n\nAlways explain WHY you used a tool before or after the call.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        -160,
+        -48
+      ],
+      "id": "516f8072-81f6-4008-b166-fedf43cbd05f",
+      "name": "Research Agent"
+    },
+    {
+      "parameters": {
+        "mode": "markdownToHtml",
+        "markdown": "Markdown",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.markdown",
+      "typeVersion": 1,
+      "position": [
+        384,
+        -64
+      ],
+      "id": "4627f743-a8a5-4b42-956d-dbc7fb0a0c1d",
+      "name": "Markdown"
+    },
+    {
+      "parameters": {
+        "sendTo": "buildwithpurpose223@gmail.com",
+        "subject": "[Market research trends] - Competitive Intelligence Alerts",
+        "message": "=Hi, good morning! \n\n{{ $json.output }} {{ $json.data }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        592,
+        -64
+      ],
+      "id": "3b08e114-ec7e-45b3-a2d1-65307baf6991",
+      "name": "Send a message",
+      "webhookId": "23ef24f4-f97d-445f-98be-5914e7b7b914",
+      "alwaysOutputData": false,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "rxjXCrw4zFfrX5d7",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -400,
+        -48
+      ],
+      "id": "a97511d2-e838-4ff6-a092-fa1b8727f0cc",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -160,
+        160
+      ],
+      "id": "14bdcb74-787e-4bb0-b9cb-960d6c806e08",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "bb26c6ab-01bd-499b-b477-9198f9ea7fe9",
+              "leftValue": "={{ $json.output }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {
+          "ignoreCase": true
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        144,
+        -48
+      ],
+      "id": "a4a6b0a8-f8a9-4680-9eda-1ca42264fdf4",
+      "name": "New updates?"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Research Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "Research Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GetCompetitors": {
+      "ai_tool": [
+        [
+          {
+            "node": "Research Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message Perplexity": {
+      "ai_tool": [
+        [
+          {
+            "node": "Research Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Research Agent": {
+      "main": [
+        [
+          {
+            "node": "New updates?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Markdown": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Research Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        []
+      ]
+    },
+    "New updates?": {
+      "main": [
+        [
+          {
+            "node": "Markdown",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "33ba2800-d471-4a16-a7d1-f0e293d51278",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e97d45cb384f6c56950671229efcfd8c84994ab17c0479e310d45865d1a53ee1"
+  },
+  "id": "HYHXJv4lRWCLWfiM",
+  "tags": []
+}
