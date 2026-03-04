@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Senior PM Remote Jobs — Last 24 Hours</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #222635;
+      --border: #2e3248;
+      --text: #e2e8f0;
+      --muted: #8892a4;
+      --accent: #6366f1;
+      --accent-dim: #3730a3;
+      --green: #10b981;
+      --green-dim: #064e3b;
+      --yellow: #f59e0b;
+      --red: #ef4444;
+      --tag-bg: #2d3148;
+      --tag-text: #a5b4fc;
+      --shadow: 0 4px 24px rgba(0,0,0,0.4);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 0 0 60px;
+    }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, #1e1b4b 0%, #0f1117 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 32px 24px 28px;
+      text-align: center;
+    }
+    header h1 {
+      font-size: clamp(1.5rem, 4vw, 2.2rem);
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #a5b4fc, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    header p {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    /* ── Controls ── */
+    .controls {
+      max-width: 900px;
+      margin: 24px auto 0;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .badge-count {
+      background: var(--accent-dim);
+      color: #c7d2fe;
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .refresh-btn {
+      margin-left: auto;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 16px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+    .refresh-btn:hover { background: var(--surface); }
+    .refresh-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .spin { animation: spin 1s linear infinite; display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .fetched-at {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    /* ── Filters ── */
+    .filters {
+      max-width: 900px;
+      margin: 14px auto 0;
+      padding: 0 16px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.2s;
+    }
+    .filter-btn.active {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: #c7d2fe;
+    }
+    .filter-btn:hover:not(.active) { border-color: #4b5563; color: var(--text); }
+
+    /* ── Job list ── */
+    .job-list {
+      max-width: 900px;
+      margin: 20px auto 0;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ── Job card ── */
+    .job-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 24px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      position: relative;
+    }
+    .job-card:hover {
+      border-color: var(--accent);
+      box-shadow: var(--shadow);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .job-title {
+      font-size: 1.08rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+    .job-title a {
+      color: var(--text);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+    .job-title a:hover { color: #a5b4fc; text-decoration: underline; }
+
+    .company {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .card-badges {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      display: inline-block;
+      border-radius: 6px;
+      padding: 3px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-remote {
+      background: #1e3a5f;
+      color: #7dd3fc;
+      border: 1px solid #1d4ed8;
+    }
+    .badge-pay-meets {
+      background: var(--green-dim);
+      color: #6ee7b7;
+      border: 1px solid #047857;
+    }
+    .badge-pay-below {
+      background: #451a03;
+      color: #fca5a5;
+      border: 1px solid #b91c1c;
+    }
+    .badge-pay-unknown {
+      background: #1f2937;
+      color: var(--muted);
+      border: 1px solid #374151;
+    }
+    .badge-source {
+      background: var(--surface2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .card-meta {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .card-meta span::before {
+      content: "· ";
+      opacity: 0.5;
+    }
+    .card-meta span:first-child::before { content: ""; }
+
+    .tag-list {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tag {
+      background: var(--tag-bg);
+      color: var(--tag-text);
+      border-radius: 5px;
+      padding: 2px 9px;
+      font-size: 0.74rem;
+    }
+
+    /* ── States ── */
+    .state {
+      max-width: 900px;
+      margin: 60px auto;
+      padding: 0 16px;
+      text-align: center;
+    }
+    .state-icon { font-size: 3rem; line-height: 1; }
+    .state h2 { margin-top: 16px; font-size: 1.25rem; }
+    .state p { margin-top: 8px; color: var(--muted); font-size: 0.9rem; }
+
+    .loading-dots span {
+      display: inline-block;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin: 0 3px;
+      animation: bounce 1.2s infinite;
+    }
+    .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce {
+      0%, 80%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-10px); }
+    }
+
+    /* ── Auto-refresh countdown ── */
+    .countdown {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    @media (max-width: 600px) {
+      .card-top { flex-direction: column; }
+      .card-badges { flex-direction: row; align-items: flex-start; flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Senior PM Remote Jobs</h1>
+  <p>Roles posted in the <strong>last 24 hours</strong> &bull; Remote-first &bull; Target pay <strong>$180K+</strong></p>
+</header>
+
+<div class="controls" id="controls" style="display:none;">
+  <span class="badge-count" id="count-badge">0 roles</span>
+  <span class="fetched-at" id="fetched-at"></span>
+  <button class="refresh-btn" id="refresh-btn" onclick="loadJobs()">
+    <span id="refresh-icon">&#8635;</span> Refresh
+  </button>
+</div>
+
+<div class="filters" id="filters" style="display:none;">
+  <button class="filter-btn active" data-filter="all" onclick="setFilter('all', this)">All</button>
+  <button class="filter-btn" data-filter="meets" onclick="setFilter('meets', this)">$180K+</button>
+  <button class="filter-btn" data-filter="below" onclick="setFilter('below', this)">Below $180K</button>
+  <button class="filter-btn" data-filter="unknown" onclick="setFilter('unknown', this)">Pay Not Disclosed</button>
+  <button class="filter-btn" data-filter="remoteok" onclick="setFilter('remoteok', this)">RemoteOK</button>
+  <button class="filter-btn" data-filter="muse" onclick="setFilter('muse', this)">The Muse</button>
+</div>
+
+<div id="main"></div>
+
+<script>
+  const AUTO_REFRESH_SECS = 300; // 5 minutes
+  let allJobs = [];
+  let currentFilter = 'all';
+  let countdownVal = AUTO_REFRESH_SECS;
+  let countdownTimer = null;
+
+  async function loadJobs() {
+    const btn = document.getElementById('refresh-btn');
+    const icon = document.getElementById('refresh-icon');
+    if (btn) { btn.disabled = true; icon.className = 'spin'; icon.textContent = '⟳'; }
+
+    showLoading();
+    clearInterval(countdownTimer);
+
+    try {
+      const resp = await fetch('/api/jobs');
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const data = await resp.json();
+
+      allJobs = data.jobs || [];
+      const fetchedAt = data.fetched_at
+        ? new Date(data.fetched_at).toLocaleString(undefined, { timeZoneName: 'short' })
+        : '';
+
+      document.getElementById('controls').style.display = 'flex';
+      document.getElementById('filters').style.display = 'flex';
+      document.getElementById('fetched-at').textContent = `Updated ${fetchedAt}`;
+
+      renderJobs(allJobs, currentFilter);
+      startCountdown();
+    } catch (err) {
+      showError(err.message);
+    } finally {
+      if (btn) { btn.disabled = false; icon.className = ''; }
+    }
+  }
+
+  function setFilter(filter, el) {
+    currentFilter = filter;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    renderJobs(allJobs, filter);
+  }
+
+  function filterJobs(jobs, filter) {
+    switch (filter) {
+      case 'meets':   return jobs.filter(j => j.meets_threshold === true);
+      case 'below':   return jobs.filter(j => j.meets_threshold === false);
+      case 'unknown': return jobs.filter(j => j.meets_threshold === null);
+      case 'remoteok':return jobs.filter(j => j.source === 'RemoteOK');
+      case 'muse':    return jobs.filter(j => j.source === 'The Muse');
+      default:        return jobs;
+    }
+  }
+
+  function payBadgeClass(meets) {
+    if (meets === true)  return 'badge-pay-meets';
+    if (meets === false) return 'badge-pay-below';
+    return 'badge-pay-unknown';
+  }
+
+  function payBadgePrefix(meets) {
+    if (meets === true)  return '✓ ';
+    if (meets === false) return '✗ ';
+    return '';
+  }
+
+  function renderJobs(jobs, filter) {
+    const visible = filterJobs(jobs, filter);
+    const main = document.getElementById('main');
+    const count = document.getElementById('count-badge');
+
+    count.textContent = `${jobs.length} role${jobs.length !== 1 ? 's' : ''} found`;
+
+    if (visible.length === 0) {
+      main.innerHTML = `
+        <div class="state">
+          <div class="state-icon">&#128270;</div>
+          <h2>No roles match this filter</h2>
+          <p>Try a different filter or check back after the next refresh.</p>
+        </div>`;
+      return;
+    }
+
+    const cards = visible.map(job => {
+      const tags = (job.tags || [])
+        .map(t => `<span class="tag">${escHtml(t)}</span>`)
+        .join('');
+
+      return `
+        <article class="job-card">
+          <div class="card-top">
+            <div>
+              <div class="job-title">
+                <a href="${escHtml(job.url)}" target="_blank" rel="noopener noreferrer">${escHtml(job.title)}</a>
+              </div>
+              <div class="company">${escHtml(job.company)}</div>
+            </div>
+            <div class="card-badges">
+              <span class="badge badge-remote">&#127760; Remote</span>
+              <span class="badge ${payBadgeClass(job.meets_threshold)}">
+                ${payBadgePrefix(job.meets_threshold)}${escHtml(job.salary)}
+              </span>
+            </div>
+          </div>
+          <div class="card-meta">
+            <span>&#128337; ${escHtml(job.posted)}</span>
+            <span class="badge badge-source">${escHtml(job.source)}</span>
+          </div>
+          ${tags ? `<div class="tag-list">${tags}</div>` : ''}
+        </article>`;
+    });
+
+    main.innerHTML = `<div class="job-list">${cards.join('')}</div>`;
+  }
+
+  function showLoading() {
+    document.getElementById('main').innerHTML = `
+      <div class="state">
+        <div class="loading-dots"><span></span><span></span><span></span></div>
+        <h2 style="margin-top:20px;">Fetching live listings&hellip;</h2>
+        <p>Scanning RemoteOK &amp; The Muse for senior PM roles</p>
+      </div>`;
+  }
+
+  function showError(msg) {
+    document.getElementById('main').innerHTML = `
+      <div class="state">
+        <div class="state-icon">&#9888;</div>
+        <h2>Could not fetch jobs</h2>
+        <p>${escHtml(msg)}</p>
+        <p style="margin-top:12px;"><button class="refresh-btn" onclick="loadJobs()" style="margin:auto;">Try again</button></p>
+      </div>`;
+  }
+
+  function startCountdown() {
+    countdownVal = AUTO_REFRESH_SECS;
+    clearInterval(countdownTimer);
+    const el = document.getElementById('fetched-at');
+    countdownTimer = setInterval(() => {
+      countdownVal--;
+      if (countdownVal <= 0) {
+        clearInterval(countdownTimer);
+        loadJobs();
+      } else {
+        const mins = Math.floor(countdownVal / 60);
+        const secs = countdownVal % 60;
+        const suffix = mins > 0
+          ? ` · refreshes in ${mins}m ${secs}s`
+          : ` · refreshes in ${secs}s`;
+        el.dataset.base = el.dataset.base || el.textContent.replace(/ · refreshes.*/, '');
+        el.textContent = (el.dataset.base || el.textContent) + suffix;
+      }
+    }, 1000);
+  }
+
+  function escHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g,'&amp;')
+      .replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;');
+  }
+
+  // Boot
+  loadJobs();
+</script>
+</body>
+</html>
